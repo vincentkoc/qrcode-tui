@@ -1,6 +1,6 @@
 {
   "name": "@vincentkoc/qrcode-tui",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Modern QR rendering helpers for Node.js CLIs and setup flows",
   "type": "module",
   "main": "dist/index.js",
