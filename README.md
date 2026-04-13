@@ -11,7 +11,9 @@ it uses the maintained `qrcode` encoder underneath and exposes a small API for:
 - UTF-8 QR rendering
 - PNG data URLs
 - base64 PNG payloads
+- SVG rendering
 - writing PNG files for headless or SSH flows
+- writing SVG files for browser and docs flows
 
 ## install
 
@@ -24,9 +26,11 @@ npm install @vincentkoc/qrcode-tui
 ```ts
 import {
   renderPngBase64,
+  renderSvg,
   renderTerminal,
   renderUtf8,
   writePngFile,
+  writeSvgFile,
 } from "@vincentkoc/qrcode-tui";
 
 const terminalQr = await renderTerminal("openclaw://pair?code=123", { small: true });
@@ -36,7 +40,9 @@ const utf8Qr = await renderUtf8("openclaw://pair?code=123");
 process.stdout.write(utf8Qr);
 
 const pngBase64 = await renderPngBase64("openclaw://pair?code=123");
+const svg = await renderSvg("openclaw://pair?code=123");
 await writePngFile("openclaw://pair?code=123", "./pair.png");
+await writeSvgFile("openclaw://pair?code=123", "./pair.svg");
 ```
 
 ## cli
@@ -44,8 +50,11 @@ await writePngFile("openclaw://pair?code=123", "./pair.png");
 ```bash
 npx @vincentkoc/qrcode-tui "https://openclaw.ai"
 npx @vincentkoc/qrcode-tui "https://openclaw.ai" --utf8
+npx @vincentkoc/qrcode-tui "https://openclaw.ai" --svg
 npx @vincentkoc/qrcode-tui "https://openclaw.ai" --png-base64
+npx @vincentkoc/qrcode-tui --type png-data-url "https://openclaw.ai"
 npx @vincentkoc/qrcode-tui "https://openclaw.ai" --out pair.png
+echo "https://openclaw.ai" | npx @vincentkoc/qrcode-tui --utf8
 ```
 
 ## api
@@ -66,9 +75,33 @@ returns a `data:image/png;base64,...` URL.
 
 returns the base64 PNG payload without the data URL prefix.
 
+### `renderSvg(text, options?)`
+
+returns an SVG document string.
+
 ### `writePngFile(text, filePath, options?)`
 
-writes a PNG file to disk and returns the file path.
+writes a PNG file to disk and returns the file path. parent directories are
+created automatically.
+
+### `writeSvgFile(text, filePath, options?)`
+
+writes an SVG file to disk and returns the file path. parent directories are
+created automatically.
+
+## cli flags
+
+- `--type terminal|utf8|png-base64|png-data-url|svg`
+- `--out <path>`
+- `--width <n>`
+- `--scale <n>`
+- `--margin <n>`
+- `--error-correction <L|M|Q|H>`
+- `--no-small`
+- `--utf8`
+- `--svg`
+- `--png-base64`
+- `--png-data-url`
 
 ## why not fork `qrcode-terminal`?
 
@@ -78,7 +111,17 @@ little stale code as possible.
 this package keeps the surface small and lets a maintained encoder do the real
 work.
 
+## why this package exists
+
+this package is for a very specific annoying class of problem:
+
+- setup flows that need scan-friendly QR output
+- SSH or headless environments where terminal output still matters
+- CLIs that want one small dependency seam for terminal, png, and svg QR output
+
+it is intentionally small. the point is to own the rendering seam without
+owning a stale QR encoder forever.
+
 ## license
 
 MIT
-

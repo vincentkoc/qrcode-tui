@@ -6,9 +6,11 @@ import test from "node:test";
 import {
   renderPngBase64,
   renderPngDataUrl,
+  renderSvg,
   renderTerminal,
   renderUtf8,
   writePngFile,
+  writeSvgFile,
 } from "../dist/index.js";
 
 test("renderTerminal returns ANSI output", async () => {
@@ -19,6 +21,12 @@ test("renderTerminal returns ANSI output", async () => {
 test("renderUtf8 returns block output", async () => {
   const output = await renderUtf8("openclaw");
   assert.match(output, /[▀▄█]/u);
+});
+
+test("renderSvg returns an svg document", async () => {
+  const output = await renderSvg("openclaw");
+  assert.match(output, /^<svg/u);
+  assert.match(output, /<path/u);
 });
 
 test("renderPngDataUrl returns a PNG data URL", async () => {
@@ -46,3 +54,16 @@ test("writePngFile writes a PNG to disk", async () => {
   }
 });
 
+test("writeSvgFile writes an svg to disk and creates parent dirs", async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), "qrcode-tui-"));
+  const filePath = path.join(dir, "nested", "qr.svg");
+
+  try {
+    const writtenPath = await writeSvgFile("openclaw", filePath);
+    assert.equal(writtenPath, filePath);
+    const text = await readFile(filePath, "utf8");
+    assert.match(text, /<svg/u);
+  } finally {
+    await rm(dir, { force: true, recursive: true });
+  }
+});

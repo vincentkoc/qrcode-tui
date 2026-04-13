@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { execFile } from "node:child_process";
+import { execFile, spawn } from "node:child_process";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -19,6 +19,30 @@ test("cli prints UTF-8 QR output", async () => {
   assert.match(stdout, /[▀▄█]/u);
 });
 
+test("cli supports stdin input", async () => {
+  const child = spawn(process.execPath, [cliPath, "--utf8"], {
+    stdio: ["pipe", "pipe", "pipe"],
+  });
+  child.stdin.end("openclaw\n");
+
+  const stdout = await new Promise((resolve, reject) => {
+    let out = "";
+    child.stdout.on("data", (chunk) => {
+      out += chunk.toString();
+    });
+    child.on("error", reject);
+    child.on("close", (code) => {
+      if (code !== 0) {
+        reject(new Error(`cli exited with ${code}`));
+        return;
+      }
+      resolve(out);
+    });
+  });
+
+  assert.match(String(stdout), /[▀▄█]/u);
+});
+
 test("cli writes a PNG file with --out", async () => {
   const dir = await mkdtemp(path.join(tmpdir(), "qrcode-tui-cli-"));
   const filePath = path.join(dir, "pair.png");
@@ -33,3 +57,23 @@ test("cli writes a PNG file with --out", async () => {
   }
 });
 
+test("cli writes an SVG file when requested", async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), "qrcode-tui-cli-"));
+  const filePath = path.join(dir, "pair.svg");
+
+  try {
+    const { stdout } = await execFileAsync(process.execPath, [cliPath, "openclaw", "--out", filePath]);
+    assert.equal(stdout.trim(), filePath);
+    const svg = await readFile(filePath, "utf8");
+    assert.match(svg, /<svg/u);
+  } finally {
+    await rm(dir, { force: true, recursive: true });
+  }
+});
+
+test("cli rejects invalid types", async () => {
+  await assert.rejects(
+    execFileAsync(process.execPath, [cliPath, "openclaw", "--type", "wat"]),
+    /Unsupported --type 'wat'\./u,
+  );
+});

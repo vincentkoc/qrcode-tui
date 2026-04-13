@@ -13,3 +13,4 @@ export type TerminalRenderOptions = QrRenderOptions & {
   small?: boolean;
 };
 
+export type OutputType = "png-base64" | "png-data-url" | "svg" | "terminal" | "utf8";

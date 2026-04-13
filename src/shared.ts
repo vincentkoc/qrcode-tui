@@ -23,3 +23,7 @@ export function toQrOptions(options: QrRenderOptions = {}) {
   };
 }
 
+export function normalizeCliText(text: string): string {
+  const normalized = normalizeText(text);
+  return normalized.trimEnd();
+}

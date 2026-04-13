@@ -1,3 +1,5 @@
+import { mkdir } from "node:fs/promises";
+import path from "node:path";
 import QRCode from "qrcode";
 import type { QrRenderOptions } from "./options.js";
 import { normalizeText, toQrOptions } from "./shared.js";
@@ -33,10 +35,10 @@ export async function writePngFile(
   if (typeof filePath !== "string" || filePath.trim().length === 0) {
     throw new Error("PNG output path must not be empty.");
   }
+  await mkdir(path.dirname(filePath), { recursive: true });
   await QRCode.toFile(filePath, normalizeText(text), {
     ...toQrOptions(options),
     type: "png",
   });
   return filePath;
 }
-
