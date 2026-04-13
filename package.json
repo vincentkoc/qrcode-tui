@@ -1,6 +1,6 @@
 {
   "name": "@vincentkoc/qrcode-tui",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Modern QR rendering helpers for Node.js CLIs and setup flows",
   "type": "module",
   "main": "dist/index.js",
@@ -62,9 +62,6 @@
   ],
   "engines": {
     "node": ">=20"
-  },
-  "bin": {
-    "qrcode-tui": "dist/cli.js"
   },
   "dependencies": {
     "qrcode": "^1.5.4"
