@@ -1,6 +1,5 @@
-import { mkdir } from "node:fs/promises";
-import path from "node:path";
 import QRCode from "qrcode";
+import { writeQrFile } from "./file.js";
 import type { QrRenderOptions } from "./options.js";
 import { normalizeText, toQrOptions } from "./shared.js";
 
@@ -19,14 +18,5 @@ export async function writeSvgFile(
   filePath: string,
   options: QrRenderOptions = {},
 ): Promise<string> {
-  if (typeof filePath !== "string" || filePath.trim().length === 0) {
-    throw new Error("SVG output path must not be empty.");
-  }
-  await mkdir(path.dirname(filePath), { recursive: true });
-  await QRCode.toFile(filePath, normalizeText(text), {
-    ...toQrOptions(options),
-    type: "svg",
-  });
-  return filePath;
+  return await writeQrFile(text, filePath, "svg", options);
 }
-
