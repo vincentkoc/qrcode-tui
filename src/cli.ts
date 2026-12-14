@@ -48,6 +48,14 @@ function printHelp(): void {
   );
 }
 
+function requireValue(argv: string[], index: number): string {
+  const value = argv[index + 1];
+  if (value === undefined || value === "" || value.startsWith("--") || value === "-h") {
+    throw new Error(`Missing value for ${argv[index]}.`);
+  }
+  return value;
+}
+
 function parseArgs(argv: string[]): { options: CliOptions; text?: string } {
   const options: CliOptions = { small: true };
   const textParts: string[] = [];
@@ -59,7 +67,7 @@ function parseArgs(argv: string[]): { options: CliOptions; text?: string } {
       process.exit(0);
     }
     if (arg === "--type") {
-      options.type = argv[index + 1] as OutputType | undefined;
+      options.type = requireValue(argv, index) as OutputType;
       index += 1;
       continue;
     }
@@ -84,27 +92,27 @@ function parseArgs(argv: string[]): { options: CliOptions; text?: string } {
       continue;
     }
     if (arg === "--out") {
-      options.outputPath = argv[index + 1];
+      options.outputPath = requireValue(argv, index);
       index += 1;
       continue;
     }
     if (arg === "--width") {
-      options.width = Number(argv[index + 1]);
+      options.width = Number(requireValue(argv, index));
       index += 1;
       continue;
     }
     if (arg === "--scale") {
-      options.scale = Number(argv[index + 1]);
+      options.scale = Number(requireValue(argv, index));
       index += 1;
       continue;
     }
     if (arg === "--margin") {
-      options.margin = Number(argv[index + 1]);
+      options.margin = Number(requireValue(argv, index));
       index += 1;
       continue;
     }
     if (arg === "--error-correction") {
-      options.errorCorrectionLevel = argv[index + 1] as "L" | "M" | "Q" | "H" | undefined;
+      options.errorCorrectionLevel = requireValue(argv, index) as "L" | "M" | "Q" | "H";
       index += 1;
       continue;
     }
