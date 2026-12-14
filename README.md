@@ -57,6 +57,12 @@ npx @vincentkoc/qrcode-tui "https://openclaw.ai" --out pair.png
 echo "https://openclaw.ai" | npx @vincentkoc/qrcode-tui --utf8
 ```
 
+Use `--` before a payload that starts with a dash:
+
+```bash
+npx @vincentkoc/qrcode-tui --svg -- "--literal-payload"
+```
+
 ## api
 
 ### `renderTerminal(text, options?)`

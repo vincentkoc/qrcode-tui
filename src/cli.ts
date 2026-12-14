@@ -42,6 +42,7 @@ function printHelp(): void {
       "  --no-small     Disable compact terminal output for terminal mode",
       "  -h, --help     Show help",
       "",
+      "Use -- before text that starts with a dash.",
       "You can also pipe text in on stdin.",
       "",
     ].join("\n"),
@@ -54,6 +55,10 @@ function parseArgs(argv: string[]): { options: CliOptions; text?: string } {
 
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
+    if (arg === "--") {
+      textParts.push(...argv.slice(index + 1));
+      break;
+    }
     if (arg === "-h" || arg === "--help") {
       printHelp();
       process.exit(0);
