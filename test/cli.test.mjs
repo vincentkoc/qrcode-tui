@@ -77,3 +77,15 @@ test("cli rejects invalid types", async () => {
     /Unsupported --type 'wat'\./u,
   );
 });
+
+for (const flag of ["--type", "--out", "--width", "--scale", "--margin", "--error-correction"]) {
+  for (const suffix of [[], ["--utf8"], [""]]) {
+    test(`cli rejects missing value for ${flag} (${JSON.stringify(suffix)})`, async () => {
+      await assert.rejects(
+        execFileAsync(process.execPath, [cliPath, "openclaw", flag, ...suffix]),
+        (error) => error.code === 1 && error.stdout === "" &&
+          error.stderr.trim() === `Missing value for ${flag}.`,
+      );
+    });
+  }
+}
