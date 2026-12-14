@@ -171,8 +171,9 @@ function validateOptions(options: CliOptions): void {
     ["scale", options.scale],
     ["margin", options.margin],
   ] as const) {
-    if (value !== undefined && (!Number.isFinite(value) || value < 0)) {
-      throw new Error(`--${label} must be a non-negative number.`);
+    const allowZero = label === "margin";
+    if (value !== undefined && (!Number.isFinite(value) || value < 0 || (!allowZero && value === 0))) {
+      throw new Error(`--${label} must be a ${label === "margin" ? "non-negative" : "positive"} number.`);
     }
   }
 }
