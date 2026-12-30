@@ -74,7 +74,8 @@ returns an ANSI terminal QR string.
 
 ### `renderUtf8(text, options?)`
 
-returns a UTF-8 block-character QR string.
+returns a UTF-8 block-character QR string. Each character holds two module
+rows. Odd margins get one extra module of padding at the top.
 
 ### `renderPngDataUrl(text, options?)`
 
