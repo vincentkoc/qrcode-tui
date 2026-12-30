@@ -68,6 +68,10 @@ npx @vincentkoc/qrcode-tui --svg -- "--literal-payload"
 
 ## api
 
+`width` and `scale` must be positive finite numbers. `margin` is a non-negative
+whole number of modules. `errorCorrectionLevel` accepts `L`, `M`, `Q` or `H`.
+Invalid values reject with `RangeError` instead of silently using defaults.
+
 ### `renderTerminal(text, options?)`
 
 returns an ANSI terminal QR string.

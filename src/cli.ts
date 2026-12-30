@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import { stdin as input } from "node:process";
+import { validateRenderOptions, type ErrorCorrectionLevel, type OutputType } from "./options.js";
 import {
   renderPngBase64,
   renderPngDataUrl,
@@ -10,10 +11,9 @@ import {
   writePngFile,
   writeSvgFile,
 } from "./index.js";
-import type { OutputType } from "./options.js";
 
 type CliOptions = {
-  errorCorrectionLevel?: "L" | "M" | "Q" | "H";
+  errorCorrectionLevel?: ErrorCorrectionLevel;
   margin?: number;
   outputPath?: string;
   small?: boolean;
@@ -116,7 +116,7 @@ function parseArgs(argv: string[]): { options: CliOptions; text?: string } {
       continue;
     }
     if (arg === "--error-correction") {
-      options.errorCorrectionLevel = requireValue(argv, index) as "L" | "M" | "Q" | "H";
+      options.errorCorrectionLevel = requireValue(argv, index) as ErrorCorrectionLevel;
       index += 1;
       continue;
     }
@@ -164,22 +164,7 @@ function validateOptions(options: CliOptions): void {
   ) {
     throw new Error(`Unsupported --type '${options.type}'.`);
   }
-  if (
-    options.errorCorrectionLevel &&
-    !["L", "M", "Q", "H"].includes(options.errorCorrectionLevel)
-  ) {
-    throw new Error(`Unsupported --error-correction '${options.errorCorrectionLevel}'.`);
-  }
-  for (const [label, value] of [
-    ["width", options.width],
-    ["scale", options.scale],
-    ["margin", options.margin],
-  ] as const) {
-    const allowZero = label === "margin";
-    if (value !== undefined && (!Number.isFinite(value) || value < 0 || (!allowZero && value === 0))) {
-      throw new Error(`--${label} must be a ${label === "margin" ? "non-negative" : "positive"} number.`);
-    }
-  }
+  validateRenderOptions(options, "cli");
 }
 
 async function main(): Promise<void> {

@@ -14,7 +14,8 @@ export async function writeQrFile(
     throw new Error(`${type.toUpperCase()} output path must not be empty.`);
   }
   const normalizedText = normalizeText(text);
+  const qrOptions = toQrOptions(options);
   await mkdir(path.dirname(filePath), { recursive: true });
-  await QRCode.toFile(filePath, normalizedText, { ...toQrOptions(options), type });
+  await QRCode.toFile(filePath, normalizedText, { ...qrOptions, type });
   return filePath;
 }
