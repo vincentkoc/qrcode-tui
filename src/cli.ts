@@ -11,7 +11,6 @@ import {
   writeSvgFile,
 } from "./index.js";
 import type { OutputType } from "./options.js";
-import { normalizeCliText } from "./shared.js";
 
 type CliOptions = {
   errorCorrectionLevel?: "L" | "M" | "Q" | "H";
@@ -144,7 +143,7 @@ async function readStdinIfPresent(): Promise<string | undefined> {
   if (chunks.length === 0) {
     return undefined;
   }
-  const text = Buffer.concat(chunks).toString("utf8").trimEnd();
+  const text = Buffer.concat(chunks).toString("utf8").replace(/\r?\n$/u, "");
   return text.length > 0 ? text : undefined;
 }
 
@@ -194,7 +193,6 @@ async function main(): Promise<void> {
     process.exitCode = 1;
     return;
   }
-  const normalizedText = normalizeCliText(text);
   const sharedOptions = {
     errorCorrectionLevel: options.errorCorrectionLevel,
     margin: options.margin,
@@ -209,8 +207,8 @@ async function main(): Promise<void> {
     });
     const filePath =
       outputType === "svg-file"
-        ? await writeSvgFile(normalizedText, options.outputPath, sharedOptions)
-        : await writePngFile(normalizedText, options.outputPath, sharedOptions);
+        ? await writeSvgFile(text, options.outputPath, sharedOptions)
+        : await writePngFile(text, options.outputPath, sharedOptions);
     process.stdout.write(`${filePath}\n`);
     return;
   }
@@ -218,19 +216,19 @@ async function main(): Promise<void> {
   let output: string;
   switch (options.type ?? "terminal") {
     case "png-base64":
-      output = await renderPngBase64(normalizedText, sharedOptions);
+      output = await renderPngBase64(text, sharedOptions);
       break;
     case "png-data-url":
-      output = await renderPngDataUrl(normalizedText, sharedOptions);
+      output = await renderPngDataUrl(text, sharedOptions);
       break;
     case "svg":
-      output = await renderSvg(normalizedText, sharedOptions);
+      output = await renderSvg(text, sharedOptions);
       break;
     case "utf8":
-      output = await renderUtf8(normalizedText, sharedOptions);
+      output = await renderUtf8(text, sharedOptions);
       break;
     case "terminal":
-      output = await renderTerminal(normalizedText, { ...sharedOptions, small: options.small });
+      output = await renderTerminal(text, { ...sharedOptions, small: options.small });
       break;
   }
 
