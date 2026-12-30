@@ -22,8 +22,3 @@ export function toQrOptions(options: QrRenderOptions = {}) {
     width: options.width,
   };
 }
-
-export function normalizeCliText(text: string): string {
-  const normalized = normalizeText(text);
-  return normalized.trimEnd();
-}

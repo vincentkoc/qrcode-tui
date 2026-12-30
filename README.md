@@ -57,6 +57,9 @@ npx @vincentkoc/qrcode-tui "https://openclaw.ai" --out pair.png
 echo "https://openclaw.ai" | npx @vincentkoc/qrcode-tui --utf8
 ```
 
+Arguments preserve leading and trailing whitespace. Piped input drops only one
+final LF or CRLF, so `echo` works without stripping spaces, tabs or extra lines.
+
 Use `--` before a payload that starts with a dash:
 
 ```bash
