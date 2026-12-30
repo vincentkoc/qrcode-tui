@@ -1,4 +1,4 @@
-import type { QrRenderOptions } from "./options.js";
+import { validateRenderOptions, type QrRenderOptions } from "./options.js";
 
 export function normalizeText(text: string): string {
   if (typeof text !== "string") {
@@ -11,6 +11,7 @@ export function normalizeText(text: string): string {
 }
 
 export function toQrOptions(options: QrRenderOptions = {}) {
+  validateRenderOptions(options, "api");
   return {
     color: {
       dark: options.darkColor ?? "#000000",
